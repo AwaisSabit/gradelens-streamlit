@@ -3,9 +3,17 @@ the same filtered frame, so headline, charts and comparisons always
 describe the same students, subjects and terms."""
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 from .constants import GRADE_BANDS, PASS_MARK
+
+
+
+def _natural_key(text: str) -> tuple:
+    """Sort key so 'Grade 9' comes before 'Grade 10'."""
+    return tuple(int(part) if part.isdigit() else part for part in re.split(r"(\d+)", str(text)))
 
 
 def apply_filters(df, cohorts=None, subjects=None, terms=None) -> pd.DataFrame:
@@ -98,7 +106,9 @@ def cohort_summary(df: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=["cohort", "records", "students", "mean_percentage",
                                      "median_percentage", "pass_rate", "lowest", "highest",
                                      "difference_from_overall"])
-    return _group_summary(df, "cohort").sort_values("cohort").reset_index(drop=True)
+    summary = _group_summary(df, "cohort")
+    summary["_order"] = summary["cohort"].map(_natural_key)
+    return summary.sort_values("_order").drop(columns="_order").reset_index(drop=True)
 
 
 def term_trend(df: pd.DataFrame) -> pd.DataFrame:

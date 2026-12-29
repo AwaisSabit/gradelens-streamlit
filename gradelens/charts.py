@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .analytics import cohort_summary, grade_distribution, subject_summary, term_trend
+from .analytics import _natural_key, cohort_summary, grade_distribution, subject_summary, term_trend
 
 
 def distribution_chart_data(df: pd.DataFrame) -> pd.DataFrame:
@@ -24,6 +24,7 @@ def trend_chart_data(df: pd.DataFrame) -> pd.DataFrame:
     if len(df) == 0:
         return pd.DataFrame()
     pivot = df.pivot_table(index="term", columns="cohort", values="percentage", aggfunc="mean")
+    pivot = pivot.reindex(columns=sorted(pivot.columns, key=_natural_key))
     return pivot.sort_index().round(1)
 
 

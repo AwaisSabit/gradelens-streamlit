@@ -90,6 +90,20 @@ def render_overview(filtered) -> None:
     st.dataframe(student_summary(filtered).head(10), use_container_width=True, hide_index=True)
 
 
+def render_subjects(filtered) -> None:
+    st.subheader("Subject comparison (same cohorts and terms for every subject)")
+    st.bar_chart(subject_chart_data(filtered))
+    st.dataframe(subject_summary(filtered), use_container_width=True, hide_index=True)
+    st.caption("difference_from_overall compares each subject with the overall mean "
+               "of this exact filtered scope.")
+
+
+def render_cohorts(filtered) -> None:
+    st.subheader("Cohort comparison (same subjects and terms for every cohort)")
+    st.bar_chart(cohort_chart_data(filtered))
+    st.dataframe(cohort_summary(filtered), use_container_width=True, hide_index=True)
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
@@ -97,9 +111,13 @@ def main() -> None:
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
     filtered, scope = sidebar_filters(df)
     kpis = render_headline(filtered, scope)
-    tabs = st.tabs(["Overview"])
+    tabs = st.tabs(["Overview", "Subjects", "Cohorts"])
     with tabs[0]:
         render_overview(filtered)
+    with tabs[1]:
+        render_subjects(filtered)
+    with tabs[2]:
+        render_cohorts(filtered)
 
 
 if __name__ == "__main__":

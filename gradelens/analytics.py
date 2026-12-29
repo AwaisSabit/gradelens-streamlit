@@ -59,3 +59,30 @@ def grade_distribution(df: pd.DataFrame) -> pd.DataFrame:
             "share_percent": round(count / len(df) * 100, 1) if len(df) else 0.0,
         })
     return pd.DataFrame(rows)
+
+
+def _group_summary(df: pd.DataFrame, column: str) -> pd.DataFrame:
+    rows = []
+    overall = float(df["percentage"].mean()) if len(df) else 0.0
+    for name, group in df.groupby(column):
+        rows.append({
+            column: name,
+            "records": int(len(group)),
+            "students": int(group["student_id"].nunique()),
+            "mean_percentage": round(float(group["percentage"].mean()), 1),
+            "median_percentage": round(float(group["percentage"].median()), 1),
+            "pass_rate": round(float((group["percentage"] >= PASS_MARK).mean() * 100), 1),
+            "lowest": round(float(group["percentage"].min()), 1),
+            "highest": round(float(group["percentage"].max()), 1),
+            "difference_from_overall": round(float(group["percentage"].mean()) - overall, 1),
+        })
+    return pd.DataFrame(rows)
+
+
+def subject_summary(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-subject results within the filtered scope, hardest first."""
+    if len(df) == 0:
+        return pd.DataFrame(columns=["subject", "records", "students", "mean_percentage",
+                                     "median_percentage", "pass_rate", "lowest", "highest",
+                                     "difference_from_overall"])
+    return _group_summary(df, "subject").sort_values("mean_percentage").reset_index(drop=True)

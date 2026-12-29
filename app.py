@@ -82,13 +82,24 @@ def render_headline(filtered, scope) -> None:
     return kpis
 
 
+def render_overview(filtered) -> None:
+    st.subheader("Grade distribution")
+    st.bar_chart(distribution_chart_data(filtered))
+    st.dataframe(grade_distribution(filtered), use_container_width=True, hide_index=True)
+    st.subheader("Lowest student means in this scope")
+    st.dataframe(student_summary(filtered).head(10), use_container_width=True, hide_index=True)
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
     df, quality, source = load_source()
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
     filtered, scope = sidebar_filters(df)
-    render_headline(filtered, scope)
+    kpis = render_headline(filtered, scope)
+    tabs = st.tabs(["Overview"])
+    with tabs[0]:
+        render_overview(filtered)
 
 
 if __name__ == "__main__":

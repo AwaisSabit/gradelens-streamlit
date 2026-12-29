@@ -1,0 +1,13 @@
+student_id,student_name,cohort,city,subject,term,score,max_score
+STU-001,Ahmed Khan,Grade 10,Lahore,Mathematics,Term 1,72,100
+STU-001,Ahmed Khan,Grade 10,Lahore,English,Term 1,81,100
+STU-001,Ahmed Khan,Grade 10,Lahore,Mathematics,Term 2,78,100
+STU-001,Ahmed Khan,Grade 10,Lahore,English,Term 2,84,100
+STU-002,Fatima Malik,Grade 10,Karachi,Mathematics,Term 1,45,100
+STU-002,Fatima Malik,Grade 10,Karachi,English,Term 1,58,100
+STU-002,Fatima Malik,Grade 10,Karachi,Mathematics,Term 2,38,100
+STU-002,Fatima Malik,Grade 10,Karachi,English,Term 2,52,100
+STU-003,Ali Raza,Grade 9,Multan,Mathematics,Term 1,90,100
+STU-003,Ali Raza,Grade 9,Multan,English,Term 1,88,100
+STU-003,Ali Raza,Grade 9,Multan,Mathematics,Term 2,92,100
+STU-003,Ali Raza,Grade 9,Multan,English,Term 2,91,100

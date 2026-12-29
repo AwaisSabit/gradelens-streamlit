@@ -99,3 +99,25 @@ def cohort_summary(df: pd.DataFrame) -> pd.DataFrame:
                                      "median_percentage", "pass_rate", "lowest", "highest",
                                      "difference_from_overall"])
     return _group_summary(df, "cohort").sort_values("cohort").reset_index(drop=True)
+
+
+def term_trend(df: pd.DataFrame) -> pd.DataFrame:
+    """Mean and pass rate per term, with change from the previous term."""
+    if len(df) == 0:
+        return pd.DataFrame(columns=["term", "records", "students", "mean_percentage",
+                                     "pass_rate", "change_from_previous"])
+    rows = []
+    previous = None
+    for term in sorted(df["term"].unique()):
+        group = df[df["term"] == term]
+        mean = round(float(group["percentage"].mean()), 1)
+        rows.append({
+            "term": term,
+            "records": int(len(group)),
+            "students": int(group["student_id"].nunique()),
+            "mean_percentage": mean,
+            "pass_rate": round(float((group["percentage"] >= PASS_MARK).mean() * 100), 1),
+            "change_from_previous": None if previous is None else round(mean - previous, 1),
+        })
+        previous = mean
+    return pd.DataFrame(rows)

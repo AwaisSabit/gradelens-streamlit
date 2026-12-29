@@ -102,3 +102,19 @@ def validate_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     quality["valid_rows"] = int(len(work))
     quality["dropped_rows"] = quality["total_rows"] - quality["valid_rows"]
     return work, quality
+
+
+def load_csv_bytes(data: bytes) -> tuple[pd.DataFrame, dict]:
+    """Parse uploaded CSV bytes, then validate them."""
+    if not data:
+        raise SchemaError("The uploaded file is empty.")
+    try:
+        raw = pd.read_csv(io.BytesIO(data))
+    except Exception as exc:  # pandas raises several parser error types
+        raise SchemaError(f"Could not read that file as CSV: {exc}") from exc
+    return validate_dataframe(raw)
+
+
+def load_csv_text(text: str) -> tuple[pd.DataFrame, dict]:
+    """Parse CSV text, then validate it. Handy for tests and examples."""
+    return load_csv_bytes(text.encode("utf-8"))

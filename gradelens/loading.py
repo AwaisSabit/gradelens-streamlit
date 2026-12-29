@@ -63,13 +63,16 @@ def validate_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         work.loc[work["city"] == "", "city"] = "Unknown"
     if "max_score" not in work.columns:
         work["max_score"] = 100.0
+    # A blank score is a missing value; a written non-number is invalid.
+    # Capture blankness before numeric coercion turns both into NaN.
+    score_blank = work["score"].isna() | (work["score"].astype("string").str.strip() == "")
     work["score"] = pd.to_numeric(work["score"], errors="coerce")
     work["max_score"] = pd.to_numeric(work["max_score"], errors="coerce")
 
-    missing_mask = work[REQUIRED_COLUMNS].isna().any(axis=1) | (
-        work[["student_id", "student_name", "cohort", "subject", "term"]] == ""
+    text_columns = ["student_id", "student_name", "cohort", "subject", "term"]
+    missing_mask = score_blank | work[text_columns].isna().any(axis=1) | (
+        work[text_columns] == ""
     ).any(axis=1)
-    # A blank score is a missing value, not an invalid number.
     quality["missing_value_rows"] = int(missing_mask.sum())
     work = work[~missing_mask]
 

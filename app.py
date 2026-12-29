@@ -104,6 +104,17 @@ def render_cohorts(filtered) -> None:
     st.dataframe(cohort_summary(filtered), use_container_width=True, hide_index=True)
 
 
+def render_trends(filtered) -> None:
+    st.subheader("Trend across terms")
+    if filtered["term"].nunique() < 2:
+        st.info("Select at least two terms in the sidebar to see a trend.")
+        return
+    st.line_chart(overall_trend_data(filtered))
+    st.dataframe(term_trend(filtered), use_container_width=True, hide_index=True)
+    st.subheader("Mean percentage by cohort and term")
+    st.line_chart(trend_chart_data(filtered))
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
@@ -111,13 +122,15 @@ def main() -> None:
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
     filtered, scope = sidebar_filters(df)
     kpis = render_headline(filtered, scope)
-    tabs = st.tabs(["Overview", "Subjects", "Cohorts"])
+    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends"])
     with tabs[0]:
         render_overview(filtered)
     with tabs[1]:
         render_subjects(filtered)
     with tabs[2]:
         render_cohorts(filtered)
+    with tabs[3]:
+        render_trends(filtered)
 
 
 if __name__ == "__main__":

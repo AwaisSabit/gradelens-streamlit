@@ -55,3 +55,36 @@ def student_roster(students_per_cohort: int = 40, seed: int = 42) -> list[dict]:
             })
             number += 1
     return roster
+
+
+def generate_sample_data(students_per_cohort: int = 40, seed: int = 42) -> pd.DataFrame:
+    """Generate one row per student, subject and term.
+
+    Scores out of 100. Most students improve slightly each term; a small
+    named-in-code group declines so the sharp-drop rule can be seen.
+    """
+    rng = random.Random(seed + 1)
+    rows = []
+    for student in student_roster(students_per_cohort, seed):
+        for term_index, term in enumerate(TERMS):
+            trend = -7.0 * term_index if student["declining"] else 1.5 * term_index
+            for subject in SUBJECTS:
+                raw = (
+                    student["ability"]
+                    + COHORT_OFFSET[student["cohort"]]
+                    + SUBJECT_DIFFICULTY[subject]
+                    + trend
+                    + rng.gauss(0, 8)
+                )
+                score = int(round(max(5.0, min(100.0, raw))))
+                rows.append({
+                    "student_id": student["student_id"],
+                    "student_name": student["student_name"],
+                    "cohort": student["cohort"],
+                    "city": student["city"],
+                    "subject": subject,
+                    "term": term,
+                    "score": score,
+                    "max_score": 100,
+                })
+    return pd.DataFrame(rows)

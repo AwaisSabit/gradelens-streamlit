@@ -115,6 +115,30 @@ def render_trends(filtered) -> None:
     st.line_chart(trend_chart_data(filtered))
 
 
+def render_at_risk(filtered) -> None:
+    st.subheader("At-risk students")
+    config = AtRiskConfig()
+    st.caption(
+        f"Rules: mean below {config.mean_threshold:.0f}%, failing "
+        f"{config.failing_subject_limit}+ subjects (below {config.pass_mark:.0f}%), "
+        f"any result below {config.critical_mark:.0f}%, or a mean fall of "
+        f"{config.drop_threshold:.0f}+ points from first to last selected term. "
+        "The drop rule needs at least two terms selected."
+    )
+    at_risk = flag_at_risk(filtered, config)
+    st.metric("Students flagged", len(at_risk))
+    if len(at_risk) == 0:
+        st.success("No student trips an at-risk rule in this scope.")
+        return
+    st.dataframe(at_risk, use_container_width=True, hide_index=True)
+    st.download_button(
+        "Download at-risk report (CSV)",
+        dataframe_to_csv_bytes(at_risk),
+        file_name="gradelens-at-risk.csv",
+        mime="text/csv",
+    )
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
@@ -122,7 +146,7 @@ def main() -> None:
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
     filtered, scope = sidebar_filters(df)
     kpis = render_headline(filtered, scope)
-    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends"])
+    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends", "At-risk"])
     with tabs[0]:
         render_overview(filtered)
     with tabs[1]:
@@ -131,6 +155,8 @@ def main() -> None:
         render_cohorts(filtered)
     with tabs[3]:
         render_trends(filtered)
+    with tabs[4]:
+        render_at_risk(filtered)
 
 
 if __name__ == "__main__":

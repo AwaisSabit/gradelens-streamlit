@@ -166,6 +166,38 @@ def render_student_lookup(filtered) -> None:
     )
 
 
+def render_data_quality(filtered, quality, kpis, scope) -> None:
+    st.subheader("Data quality")
+    st.caption("Rows are never dropped silently. Every dropped row is counted by reason.")
+    cols = st.columns(3)
+    cols[0].metric("Rows received", quality["total_rows"])
+    cols[1].metric("Rows used", quality["valid_rows"])
+    cols[2].metric("Rows dropped", quality["dropped_rows"])
+    st.dataframe(
+        [
+            {"reason": "Missing values", "rows": quality["missing_value_rows"]},
+            {"reason": "Non-numeric score", "rows": quality["invalid_score_rows"]},
+            {"reason": "Score outside 0 to max_score", "rows": quality["out_of_range_rows"]},
+            {"reason": "Missing or non-positive max_score", "rows": quality["invalid_max_score_rows"]},
+            {"reason": "Duplicate student, subject and term", "rows": quality["duplicate_rows"]},
+        ],
+        use_container_width=True, hide_index=True,
+    )
+    st.subheader("Downloads for this scope")
+    st.download_button(
+        "Subject summary (CSV)",
+        dataframe_to_csv_bytes(subject_summary(filtered)),
+        file_name="gradelens-subject-summary.csv",
+        mime="text/csv",
+    )
+    st.download_button(
+        "Summary report (Markdown)",
+        summary_markdown(kpis, quality, scope).encode("utf-8"),
+        file_name="gradelens-summary.md",
+        mime="text/markdown",
+    )
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
@@ -173,7 +205,7 @@ def main() -> None:
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
     filtered, scope = sidebar_filters(df)
     kpis = render_headline(filtered, scope)
-    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends", "At-risk", "Student lookup"])
+    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends", "At-risk", "Student lookup", "Data quality"])
     with tabs[0]:
         render_overview(filtered)
     with tabs[1]:
@@ -186,6 +218,8 @@ def main() -> None:
         render_at_risk(filtered)
     with tabs[5]:
         render_student_lookup(filtered)
+    with tabs[6]:
+        render_data_quality(filtered, quality, kpis, scope)
 
 
 if __name__ == "__main__":

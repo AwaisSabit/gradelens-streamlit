@@ -121,3 +121,35 @@ def term_trend(df: pd.DataFrame) -> pd.DataFrame:
         })
         previous = mean
     return pd.DataFrame(rows)
+
+
+def student_summary(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per student in the filtered scope, lowest mean first."""
+    rows = []
+    for (sid, name, cohort), group in df.groupby(["student_id", "student_name", "cohort"]):
+        by_subject = group.groupby("subject")["percentage"].mean()
+        rows.append({
+            "student_id": sid,
+            "student_name": name,
+            "cohort": cohort,
+            "records": int(len(group)),
+            "mean_percentage": round(float(group["percentage"].mean()), 1),
+            "grade": grade_for(float(group["percentage"].mean())),
+            "failing_records": int((group["percentage"] < PASS_MARK).sum()),
+            "best_subject": str(by_subject.idxmax()),
+            "weakest_subject": str(by_subject.idxmin()),
+        })
+    if not rows:
+        return pd.DataFrame(columns=["student_id", "student_name", "cohort", "records",
+                                     "mean_percentage", "grade", "failing_records",
+                                     "best_subject", "weakest_subject"])
+    return pd.DataFrame(rows).sort_values("mean_percentage").reset_index(drop=True)
+
+
+def student_profile(df: pd.DataFrame, student_id: str) -> dict:
+    """Full record for one student. Raises KeyError for an unknown id."""
+    records = df[df["student_id"] == student_id].sort_values(["term", "subject"])
+    if len(records) == 0:
+        raise KeyError(f"No records found for student {student_id}")
+    summary = student_summary(records).iloc[0].to_dict()
+    return {"summary": summary, "records": records.reset_index(drop=True)}

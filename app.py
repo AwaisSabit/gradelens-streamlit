@@ -139,6 +139,33 @@ def render_at_risk(filtered) -> None:
     )
 
 
+def render_student_lookup(filtered) -> None:
+    st.subheader("Student lookup")
+    students = (
+        filtered[["student_id", "student_name", "cohort"]]
+        .drop_duplicates()
+        .sort_values(["student_name", "student_id"])
+    )
+    labels = {
+        f"{row.student_name} ({row.student_id}, {row.cohort})": row.student_id
+        for row in students.itertuples()
+    }
+    chosen = st.selectbox("Student", list(labels))
+    profile = student_profile(filtered, labels[chosen])
+    summary = profile["summary"]
+    cols = st.columns(4)
+    cols[0].metric("Mean", f"{summary['mean_percentage']}%")
+    cols[1].metric("Grade", summary["grade"])
+    cols[2].metric("Failing records", summary["failing_records"])
+    cols[3].metric("Records", summary["records"])
+    st.caption(f"Best subject: {summary['best_subject']} · "
+               f"Weakest subject: {summary['weakest_subject']}")
+    st.dataframe(
+        profile["records"][["term", "subject", "score", "max_score", "percentage"]],
+        use_container_width=True, hide_index=True,
+    )
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
@@ -146,7 +173,7 @@ def main() -> None:
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
     filtered, scope = sidebar_filters(df)
     kpis = render_headline(filtered, scope)
-    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends", "At-risk"])
+    tabs = st.tabs(["Overview", "Subjects", "Cohorts", "Trends", "At-risk", "Student lookup"])
     with tabs[0]:
         render_overview(filtered)
     with tabs[1]:
@@ -157,6 +184,8 @@ def main() -> None:
         render_trends(filtered)
     with tabs[4]:
         render_at_risk(filtered)
+    with tabs[5]:
+        render_student_lookup(filtered)
 
 
 if __name__ == "__main__":

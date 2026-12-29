@@ -36,3 +36,26 @@ def headline_kpis(df: pd.DataFrame) -> dict:
         "pass_rate": round(float((df["percentage"] >= PASS_MARK).mean() * 100), 1),
         "failing_records": int((df["percentage"] < PASS_MARK).sum()),
     }
+
+
+def grade_for(percentage: float) -> str:
+    """Letter grade for a percentage, using the bands in constants."""
+    for label, minimum in GRADE_BANDS:
+        if percentage >= minimum:
+            return label
+    return "F"
+
+
+def grade_distribution(df: pd.DataFrame) -> pd.DataFrame:
+    """Count and share per grade band. Every band appears, even at zero."""
+    counts = df["percentage"].map(grade_for).value_counts() if len(df) else pd.Series(dtype=int)
+    rows = []
+    for label, minimum in GRADE_BANDS:
+        count = int(counts.get(label, 0))
+        rows.append({
+            "grade": label,
+            "minimum_percentage": minimum,
+            "records": count,
+            "share_percent": round(count / len(df) * 100, 1) if len(df) else 0.0,
+        })
+    return pd.DataFrame(rows)

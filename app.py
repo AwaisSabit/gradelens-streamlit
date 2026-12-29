@@ -85,15 +85,15 @@ def render_headline(filtered, scope) -> None:
 def render_overview(filtered) -> None:
     st.subheader("Grade distribution")
     st.bar_chart(distribution_chart_data(filtered))
-    st.dataframe(grade_distribution(filtered), use_container_width=True, hide_index=True)
+    st.dataframe(grade_distribution(filtered), width="stretch", hide_index=True)
     st.subheader("Lowest student means in this scope")
-    st.dataframe(student_summary(filtered).head(10), use_container_width=True, hide_index=True)
+    st.dataframe(student_summary(filtered).head(10), width="stretch", hide_index=True)
 
 
 def render_subjects(filtered) -> None:
     st.subheader("Subject comparison (same cohorts and terms for every subject)")
     st.bar_chart(subject_chart_data(filtered))
-    st.dataframe(subject_summary(filtered), use_container_width=True, hide_index=True)
+    st.dataframe(subject_summary(filtered), width="stretch", hide_index=True)
     st.caption("difference_from_overall compares each subject with the overall mean "
                "of this exact filtered scope.")
 
@@ -101,7 +101,7 @@ def render_subjects(filtered) -> None:
 def render_cohorts(filtered) -> None:
     st.subheader("Cohort comparison (same subjects and terms for every cohort)")
     st.bar_chart(cohort_chart_data(filtered))
-    st.dataframe(cohort_summary(filtered), use_container_width=True, hide_index=True)
+    st.dataframe(cohort_summary(filtered), width="stretch", hide_index=True)
 
 
 def render_trends(filtered) -> None:
@@ -110,7 +110,7 @@ def render_trends(filtered) -> None:
         st.info("Select at least two terms in the sidebar to see a trend.")
         return
     st.line_chart(overall_trend_data(filtered))
-    st.dataframe(term_trend(filtered), use_container_width=True, hide_index=True)
+    st.dataframe(term_trend(filtered), width="stretch", hide_index=True)
     st.subheader("Mean percentage by cohort and term")
     st.line_chart(trend_chart_data(filtered))
 
@@ -130,7 +130,7 @@ def render_at_risk(filtered) -> None:
     if len(at_risk) == 0:
         st.success("No student trips an at-risk rule in this scope.")
         return
-    st.dataframe(at_risk, use_container_width=True, hide_index=True)
+    st.dataframe(at_risk, width="stretch", hide_index=True)
     st.download_button(
         "Download at-risk report (CSV)",
         dataframe_to_csv_bytes(at_risk),
@@ -162,7 +162,7 @@ def render_student_lookup(filtered) -> None:
                f"Weakest subject: {summary['weakest_subject']}")
     st.dataframe(
         profile["records"][["term", "subject", "score", "max_score", "percentage"]],
-        use_container_width=True, hide_index=True,
+        width="stretch", hide_index=True,
     )
 
 
@@ -181,7 +181,7 @@ def render_data_quality(filtered, quality, kpis, scope) -> None:
             {"reason": "Missing or non-positive max_score", "rows": quality["invalid_max_score_rows"]},
             {"reason": "Duplicate student, subject and term", "rows": quality["duplicate_rows"]},
         ],
-        use_container_width=True, hide_index=True,
+        width="stretch", hide_index=True,
     )
     st.subheader("Downloads for this scope")
     st.download_button(

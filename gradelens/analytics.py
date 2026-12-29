@@ -1,0 +1,38 @@
+"""Filtering and headline numbers. Every figure in the app comes from
+the same filtered frame, so headline, charts and comparisons always
+describe the same students, subjects and terms."""
+from __future__ import annotations
+
+import pandas as pd
+
+from .constants import GRADE_BANDS, PASS_MARK
+
+
+def apply_filters(df, cohorts=None, subjects=None, terms=None) -> pd.DataFrame:
+    """Filter by cohort, subject and term. None or empty means 'all'."""
+    out = df
+    if cohorts:
+        out = out[out["cohort"].isin(list(cohorts))]
+    if subjects:
+        out = out[out["subject"].isin(list(subjects))]
+    if terms:
+        out = out[out["term"].isin(list(terms))]
+    return out.reset_index(drop=True)
+
+
+def headline_kpis(df: pd.DataFrame) -> dict:
+    """Headline numbers for one filtered frame. Safe on an empty frame."""
+    if len(df) == 0:
+        return {"students": 0, "subjects": 0, "cohorts": 0, "records": 0,
+                "mean_percentage": 0.0, "median_percentage": 0.0,
+                "pass_rate": 0.0, "failing_records": 0}
+    return {
+        "students": int(df["student_id"].nunique()),
+        "subjects": int(df["subject"].nunique()),
+        "cohorts": int(df["cohort"].nunique()),
+        "records": int(len(df)),
+        "mean_percentage": round(float(df["percentage"].mean()), 1),
+        "median_percentage": round(float(df["percentage"].median()), 1),
+        "pass_rate": round(float((df["percentage"] >= PASS_MARK).mean() * 100), 1),
+        "failing_records": int((df["percentage"] < PASS_MARK).sum()),
+    }

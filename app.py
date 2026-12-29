@@ -46,11 +46,49 @@ def load_source():
     return df, quality, f"Uploaded file: {uploaded.name}"
 
 
+def sidebar_filters(df):
+    """Cohort, subject and term filters. Everything below uses this scope."""
+    st.sidebar.header("Filters")
+    cohorts = st.sidebar.multiselect(
+        "Cohorts", sorted(df["cohort"].unique()), default=sorted(df["cohort"].unique()))
+    subjects = st.sidebar.multiselect(
+        "Subjects", sorted(df["subject"].unique()), default=sorted(df["subject"].unique()))
+    terms = st.sidebar.multiselect(
+        "Terms", sorted(df["term"].unique()), default=sorted(df["term"].unique()))
+    filtered = apply_filters(df, cohorts, subjects, terms)
+    scope = (
+        f"{len(cohorts)} cohort(s), {len(subjects)} subject(s), {len(terms)} term(s) "
+        f"· {len(filtered)} records"
+    )
+    return filtered, scope
+
+
+def render_headline(filtered, scope) -> None:
+    """Headline numbers, all from the same filtered scope."""
+    kpis = headline_kpis(filtered)
+    st.caption(f"Showing: {scope}. Headline, charts and comparisons all use this scope.")
+    if kpis["records"] == 0:
+        st.warning("No records match the current filters. Widen a filter in the sidebar.")
+        st.stop()
+    cols = st.columns(4)
+    cols[0].metric("Students", kpis["students"])
+    cols[1].metric("Subjects", kpis["subjects"])
+    cols[2].metric("Overall mean", f"{kpis['mean_percentage']}%")
+    cols[3].metric("Pass rate", f"{kpis['pass_rate']}%")
+    st.caption(
+        f"Median {kpis['median_percentage']}% · {kpis['records']} result records · "
+        f"{kpis['failing_records']} failing records (below 40%)"
+    )
+    return kpis
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
     st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
     df, quality, source = load_source()
     st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
+    filtered, scope = sidebar_filters(df)
+    render_headline(filtered, scope)
 
 
 if __name__ == "__main__":

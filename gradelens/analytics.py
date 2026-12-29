@@ -86,3 +86,16 @@ def subject_summary(df: pd.DataFrame) -> pd.DataFrame:
                                      "median_percentage", "pass_rate", "lowest", "highest",
                                      "difference_from_overall"])
     return _group_summary(df, "subject").sort_values("mean_percentage").reset_index(drop=True)
+
+
+def cohort_summary(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-cohort results within the filtered scope, sorted by cohort name.
+
+    Both sides of every comparison come from the same filtered frame, so
+    cohorts are always compared over the same subjects and terms.
+    """
+    if len(df) == 0:
+        return pd.DataFrame(columns=["cohort", "records", "students", "mean_percentage",
+                                     "median_percentage", "pass_rate", "lowest", "highest",
+                                     "difference_from_overall"])
+    return _group_summary(df, "cohort").sort_values("cohort").reset_index(drop=True)

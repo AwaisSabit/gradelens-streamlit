@@ -1,12 +1,56 @@
-"""GradeLens - exam-results analytics."""
+"""GradeLens - exam-results analytics for schools and colleges."""
 import streamlit as st
+
+from gradelens.analytics import (
+    apply_filters, cohort_summary, grade_distribution, headline_kpis,
+    student_profile, student_summary, subject_summary, term_trend,
+)
+from gradelens.charts import (
+    cohort_chart_data, distribution_chart_data, overall_trend_data,
+    subject_chart_data, trend_chart_data,
+)
+from gradelens.loading import SchemaError, load_csv_bytes, validate_dataframe
+from gradelens.report import dataframe_to_csv_bytes, summary_markdown
+from gradelens.risk import AtRiskConfig, flag_at_risk
+from gradelens.sample_data import generate_sample_data
 
 st.set_page_config(page_title="GradeLens", page_icon="🎓", layout="wide")
 
 
+@st.cache_data
+def sample_results():
+    """Seeded sample data, validated through the same path as uploads."""
+    return validate_dataframe(generate_sample_data())
+
+
+def load_source():
+    """Sidebar choice between the sample data and an uploaded CSV."""
+    st.sidebar.header("Data")
+    choice = st.sidebar.radio("Source", ["Sample data", "Upload CSV"])
+    if choice == "Sample data":
+        df, quality = sample_results()
+        return df, quality, "Sample data (160 invented students, seeded)"
+    uploaded = st.sidebar.file_uploader("Results CSV", type=["csv"])
+    st.sidebar.caption(
+        "Required columns: student_id, student_name, cohort, subject, term, score. "
+        "Optional: max_score (default 100), city."
+    )
+    if uploaded is None:
+        st.info("Upload a CSV in the sidebar, or switch back to the sample data.")
+        st.stop()
+    try:
+        df, quality = load_csv_bytes(uploaded.getvalue())
+    except SchemaError as exc:
+        st.error(str(exc))
+        st.stop()
+    return df, quality, f"Uploaded file: {uploaded.name}"
+
+
 def main() -> None:
     st.title("🎓 GradeLens")
-    st.caption("Exam-results analytics for schools and colleges.")
+    st.caption("Exam-results analytics: cohorts, subjects, trends and at-risk students.")
+    df, quality, source = load_source()
+    st.caption(f"Source: {source} · {quality['valid_rows']} usable records")
 
 
 if __name__ == "__main__":
